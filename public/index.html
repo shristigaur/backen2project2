@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Appointment Booking System</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <main class="shell">
+      <section class="hero">
+        <div class="hero-copy">
+          <p class="eyebrow">Express booking platform</p>
+          <h1>Fast, clean appointment scheduling for modern teams.</h1>
+          <p class="lede">
+            Create, update, and manage appointments through a simple REST API and a mobile-friendly booking interface.
+          </p>
+          <div class="stats">
+            <div><strong>REST</strong><span>CRUD endpoints</span></div>
+            <div><strong>Overlap-safe</strong><span>Prevents double booking</span></div>
+            <div><strong>Responsive</strong><span>Works on phone and desktop</span></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <h2>Book an appointment</h2>
+            <p>Try the live form below. It calls the Express API directly.</p>
+          </div>
+
+          <form id="bookingForm" class="form">
+            <label>
+              Full name
+              <input name="customerName" type="text" placeholder="Avery Stone" required />
+            </label>
+            <label>
+              Email
+              <input name="customerEmail" type="email" placeholder="avery@example.com" required />
+            </label>
+            <label>
+              Service
+              <input name="service" type="text" placeholder="Consultation" required />
+            </label>
+            <label>
+              Start time
+              <input name="startTime" type="datetime-local" required />
+            </label>
+            <label>
+              Duration (minutes)
+              <input name="durationMinutes" type="number" min="15" step="15" value="30" required />
+            </label>
+            <label>
+              Notes
+              <textarea name="notes" rows="4" placeholder="Optional details"></textarea>
+            </label>
+            <button type="submit">Create booking</button>
+          </form>
+
+          <p id="formStatus" class="status" aria-live="polite"></p>
+        </div>
+      </section>
+
+      <section class="appointments-section">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Live appointments</p>
+            <h2>Booked slots</h2>
+          </div>
+          <button id="refreshButton" class="ghost-button" type="button">Refresh</button>
+        </div>
+        <div id="appointmentsList" class="appointments-grid"></div>
+      </section>
+    </main>
+
+    <script src="/app.js"></script>
+  </body>
+</html>

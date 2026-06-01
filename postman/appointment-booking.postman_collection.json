@@ -1,0 +1,168 @@
+{
+  "info": {
+    "name": "Appointment Booking System API",
+    "_postman_id": "appointment-booking-system-collection",
+    "description": "Collection to validate all API endpoints for the appointment booking system.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Health Check",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/health"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status is 200', function () { pm.response.to.have.status(200); });",
+              "var json = pm.response.json();",
+              "pm.test('Response has status ok', function () { pm.expect(json.status).to.eql('ok'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "List Appointments (empty or current)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/appointments"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": { "exec": ["pm.test('Status is 200', function () { pm.response.to.have.status(200); });","var json = pm.response.json();","pm.test('Data is array', function () { pm.expect(json.data).to.be.an('array'); });"] }
+        }
+      ]
+    },
+    {
+      "name": "Create Appointment (Avery)",
+      "request": {
+        "method": "POST",
+        "header": [ { "key": "Content-Type", "value": "application/json" } ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"customerName\": \"Avery Stone\",\n  \"customerEmail\": \"avery@example.com\",\n  \"service\": \"Consultation\",\n  \"startTime\": \"{{testStartTime}}\",\n  \"durationMinutes\": 30,\n  \"notes\": \"First appointment\"\n}"
+        },
+        "url": "{{baseUrl}}/api/appointments"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status is 201', function () { pm.response.to.have.status(201); });",
+              "var json = pm.response.json();",
+              "pm.test('Has data.id', function () { pm.expect(json.data).to.have.property('id'); });",
+              "pm.environment.set('appointmentId', json.data.id);",
+              "pm.environment.set('appointmentDate', '{{testDate}}');"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Get Appointment by ID",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/appointments/{{appointmentId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status is 200', function () { pm.response.to.have.status(200); });",
+              "var json = pm.response.json();",
+              "pm.test('Returned id matches', function () { pm.expect(json.data.id).to.eql(pm.environment.get('appointmentId')); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Update Appointment (change duration)",
+      "request": {
+        "method": "PUT",
+        "header": [ { "key": "Content-Type", "value": "application/json" } ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"durationMinutes\": 45\n}"
+        },
+        "url": "{{baseUrl}}/api/appointments/{{appointmentId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": { "exec": ["pm.test('Status is 200', function () { pm.response.to.have.status(200); });","var json = pm.response.json();","pm.test('Duration updated', function () { pm.expect(json.data.durationMinutes).to.eql(45); });"] }
+        }
+      ]
+    },
+    {
+      "name": "Create Overlapping Appointment (should 409)",
+      "request": {
+        "method": "POST",
+        "header": [ { "key": "Content-Type", "value": "application/json" } ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"customerName\": \"Jordan Vale\",\n  \"customerEmail\": \"jordan@example.com\",\n  \"service\": \"Follow-up\",\n  \"startTime\": \"{{testOverlapStart}}\",\n  \"durationMinutes\": 30\n}"
+        },
+        "url": "{{baseUrl}}/api/appointments"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": { "exec": ["pm.test('Status is 409', function () { pm.response.to.have.status(409); });"] }
+        }
+      ]
+    },
+    {
+      "name": "Daily Availability",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/appointments/availability/daily/{{testDate}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": { "exec": ["pm.test('Status is 200', function () { pm.response.to.have.status(200); });","var json = pm.response.json();","pm.test('Data contains appointment id', function () { pm.expect(json.data.map(a => a.id)).to.include(pm.environment.get('appointmentId')); });"] }
+        }
+      ]
+    },
+    {
+      "name": "Delete Appointment",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "{{baseUrl}}/api/appointments/{{appointmentId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": { "exec": ["pm.test('Status is 204', function () { pm.response.to.have.status(204); });"] }
+        }
+      ]
+    },
+    {
+      "name": "Get Deleted Appointment (should 404)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/appointments/{{appointmentId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": { "exec": ["pm.test('Status is 404', function () { pm.response.to.have.status(404); });"] }
+        }
+      ]
+    }
+  ]
+}
